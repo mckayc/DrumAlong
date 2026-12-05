@@ -1,0 +1,32 @@
+{
+  "id": "dance-fill",
+  "name": "Dance — Fill",
+  "kind": "fill",
+  "bpm": 128,
+  "swing": 0,
+  "steps": {
+    "kick": [
+      0,
+      4
+    ],
+    "snare": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "hat-closed": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "crash": [
+      0
+    ]
+  }
+}

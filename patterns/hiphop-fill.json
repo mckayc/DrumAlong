@@ -1,0 +1,30 @@
+{
+  "id": "hiphop-fill",
+  "name": "Hip-Hop — Fill",
+  "kind": "fill",
+  "bpm": 92,
+  "swing": 55,
+  "steps": {
+    "kick": [
+      0
+    ],
+    "snare": [
+      4,
+      12,
+      13,
+      14,
+      15
+    ],
+    "hat-closed": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "crash": [
+      0
+    ]
+  }
+}

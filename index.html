@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DrumAlong — Learn drum patterns by playing along</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">Drum<span>Along</span></div>
+  <div class="transport">
+    <button id="btnPlay" class="primary">▶ Play</button>
+    <button id="btnStop">■ Stop</button>
+    <label><input type="checkbox" id="chkCountIn" checked> Count-in (1 bar)</label>
+    <label><input type="checkbox" id="chkLoop" checked> Loop song</label>
+    <label>BPM <input type="range" id="rngBpm" min="40" max="180" value="120"></label>
+    <span class="bpm-readout"><span id="bpmValue">120</span> BPM</span>
+    <label>Swing <input type="range" id="rngSwing" min="0" max="60" value="0"></label>
+    <span id="swingValue">0%</span>
+    <label>Sync <input type="range" id="rngSync" min="-200" max="200" value="0"></label>
+    <span id="syncValue">0ms</span>
+    <label>Look-ahead <input type="range" id="rngLead" min="0.5" max="2" step="0.25" value="1"></label>
+    <span id="leadValue">1 bar</span>
+    <label title="Show which limb plays each hit: R = right hand, L = left hand, F = foot"><input type="checkbox" id="chkLimbs" checked> Limb labels (R/L/F)</label>
+    <label title="Mirror R and L for a left-handed player"><input type="checkbox" id="chkLefty"> Left-handed</label>
+  </div>
+  <div class="spacer"></div>
+  <div class="transport edit-only">
+    <label>Kit
+      <select id="selKit">
+        <option value="real">Real kit (samples)</option>
+        <option value="synth">Synth kit</option>
+      </select>
+    </label>
+    <label>Vol <input type="range" id="rngVol" min="0" max="100" value="90"></label>
+  </div>
+  <button id="btnPlayMode">📺 Play Mode (OBS)</button>
+  <span id="audioStatus" class="status">Click Play to load the drum kit…</span>
+</header>
+
+<main>
+  <!-- PLAYER -->
+  <section class="panel">
+    <h2>Play Along</h2>
+    <p class="hint">Left: notes scroll down to the hit line, Guitar Hero style — the lanes run left to right in the same order as the drums sit in the kit on the right. Each note shows which limb plays it: <strong>R</strong> right hand, <strong>L</strong> left hand, <strong>F</strong> foot. Right: top-down kit — watch which drum lights up, then play it on your kit; the little blue badge on the flashing drum shows the limb too. If a note crosses the line before you hear its drum, nudge Sync up (+ delays the visuals); if it crosses after, nudge it down. Look-ahead controls how far ahead notes appear — turn it down to spread them out, up to see more at once.</p>
+    <div class="player">
+      <div class="player-box">
+        <h3>Scrolling beats</h3>
+        <canvas id="laneCanvas" width="620" height="420"></canvas>
+      </div>
+      <div class="player-box">
+        <h3>Top-down drum kit</h3>
+        <div class="kit-wrap" id="kitWrap"></div>
+      </div>
+    </div>
+    <div class="now-playing">
+      <strong id="nowPattern">Rock Starter</strong>
+      <span id="nowBlock" class="muted">Ready — press Play</span>
+      <span id="nowBar" class="muted"></span>
+      <span id="nowNext" class="muted"></span>
+    </div>
+  </section>
+
+  <!-- SONG BUILDER -->
+  <section class="panel edit-only">
+    <h2>Song</h2>
+    <p class="hint">A song is a list of blocks: a pattern repeated a few times, then a fill. Play it on loop until it feels easy, then speed it up.</p>
+    <div class="row">
+      <label>Song
+        <select id="selSong"></select>
+      </label>
+      <input type="text" id="txtSongName" placeholder="Song name" style="width:200px">
+      <button id="btnNewSong" class="small">+ New song</button>
+      <button id="btnRenameSong" class="small">Rename</button>
+      <button id="btnDeleteSong" class="small danger">Delete song</button>
+      <span id="songMeta" class="status"></span>
+    </div>
+    <div class="row">
+      <label>Add block
+        <select id="selAddPattern"></select>
+      </label>
+      <label>× <input type="number" id="numRepeats" min="1" max="8" value="4" style="width:60px"></label>
+      <button id="btnAddBlock" class="small">+ Add to song</button>
+    </div>
+    <ul class="song-list" id="songList"></ul>
+  </section>
+
+  <!-- PRACTICE FOCUS -->
+  <section class="panel edit-only">
+    <h2>Practice Focus</h2>
+    <p class="hint">Instead of playing your song as listed, generate a practice loop around one pattern and its fills. <strong>Patterns</strong> gives you lots of groove time (about 8 bars) before each fill; <strong>Fills</strong> brings the fills around constantly (about 2 bars of pattern first). Every number below is editable.</p>
+    <div class="row">
+      <div class="segmented" id="focusButtons">
+        <button data-focus="song">My song</button>
+        <button data-focus="patterns">Patterns</button>
+        <button data-focus="fills">Fills</button>
+      </div>
+      <span id="focusHint" class="status"></span>
+    </div>
+    <div class="row" id="focusControls">
+      <label>Practice pattern
+        <select id="selFocusPattern"></select>
+      </label>
+      <label>Pattern bars before each fill <input type="number" id="numFocusBars" min="1" max="16" value="8" style="width:60px"></label>
+      <label>Different fills per pattern <input type="number" id="numFocusFills" min="1" max="4" value="2" style="width:60px"></label>
+    </div>
+    <div class="row">
+      <span class="hint" style="margin:0">Fills to practice:</span>
+      <span id="focusFillList" class="row" style="gap:14px"></span>
+    </div>
+    <div class="row" style="margin-top:10px;border-top:1px solid var(--border);padding-top:12px">
+      <label><input type="checkbox" id="chkTrainer"> <strong>Speed trainer</strong></label>
+      <label>From <input type="number" id="numTrainerFrom" min="40" max="200" value="70" style="width:60px"> BPM</label>
+      <label>To <input type="number" id="numTrainerTo" min="40" max="200" value="120" style="width:60px"> BPM</label>
+      <label>+ <input type="number" id="numTrainerStep" min="1" max="10" value="5" style="width:50px"> BPM per loop</label>
+      <span id="trainerHint" class="status">Play at a fixed BPM.</span>
+    </div>
+  </section>
+
+  <!-- PATTERN EDITOR -->
+  <section class="panel edit-only">
+    <h2>Pattern &amp; Fill Editor</h2>
+    <p class="hint">Click a square to add or remove a hit. Click a drum name on the left to hear that drum. 16 squares = 1 bar. Bold numbers are the beats (1 · 2 · 3 · 4).</p>
+    <div class="row">
+      <label>Editing
+        <select id="selPattern"></select>
+      </label>
+      <input type="text" id="txtPatternName" placeholder="Pattern name" style="width:220px">
+      <label><input type="checkbox" id="chkIsFill"> This is a fill</label>
+      <button id="btnSavePattern" class="small">Save pattern</button>
+      <button id="btnNewPattern" class="small">+ New blank pattern</button>
+      <button id="btnDeletePattern" class="small danger">Delete pattern</button>
+      <button id="btnPreviewPattern" class="small">▶ Preview this pattern</button>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <table id="gridTable"></table>
+    </div>
+    <p class="hint" style="margin-top:10px">Tip: start slow. Set the BPM to 70–80, loop one pattern 4 times, and only add the fill when the pattern feels automatic.</p>
+  </section>
+
+  <!-- DATA -->
+  <section class="panel edit-only">
+    <h2>Your patterns &amp; songs</h2>
+    <p class="hint">Saved automatically in this browser. Export a backup before clearing browser data.</p>
+    <div class="row">
+      <button id="btnExport" class="small">⬇ Export JSON</button>
+      <button id="btnImport" class="small">⬆ Import JSON</button>
+      <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+      <button id="btnReset" class="small danger">Reset to starter library</button>
+      <span id="saveStatus" class="status ok"></span>
+    </div>
+  </section>
+</main>
+
+<div class="play-mode-hint">Play Mode — press Esc or the Play Mode button to go back to editing. Space = play / pause.</div>
+
+<script src="js/patterns.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

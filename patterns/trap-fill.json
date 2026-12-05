@@ -1,0 +1,32 @@
+{
+  "id": "trap-fill",
+  "name": "Trap — Fill",
+  "kind": "fill",
+  "bpm": 140,
+  "swing": 0,
+  "steps": {
+    "kick": [
+      0,
+      10
+    ],
+    "snare": [
+      8,
+      15
+    ],
+    "hat-closed": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      13,
+      14,
+      15
+    ],
+    "crash": [
+      0
+    ]
+  }
+}

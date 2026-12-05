@@ -1,0 +1,31 @@
+{
+  "id": "dance",
+  "name": "Dance — Four on the Floor",
+  "kind": "pattern",
+  "bpm": 128,
+  "swing": 0,
+  "steps": {
+    "kick": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "snare": [
+      4,
+      12
+    ],
+    "hat-closed": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "hat-open": [
+      2,
+      6,
+      10,
+      14
+    ]
+  }
+}

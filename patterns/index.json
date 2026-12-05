@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "patterns": [
+    "rock.json",
+    "rock-fill.json",
+    "rock-ride.json",
+    "hiphop.json",
+    "hiphop-fill.json",
+    "dance.json",
+    "dance-fill.json",
+    "trap.json",
+    "trap-fill.json",
+    "blank.json"
+  ]
+}

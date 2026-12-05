@@ -1,0 +1,32 @@
+{
+  "id": "rock-fill",
+  "name": "Rock — Fill",
+  "kind": "fill",
+  "bpm": 120,
+  "swing": 0,
+  "steps": {
+    "kick": [
+      0,
+      8
+    ],
+    "snare": [
+      4,
+      14
+    ],
+    "tom-hi": [
+      8,
+      9
+    ],
+    "tom-mid": [
+      10,
+      11
+    ],
+    "tom-lo": [
+      12,
+      13
+    ],
+    "crash": [
+      15
+    ]
+  }
+}

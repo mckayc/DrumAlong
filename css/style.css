@@ -1,0 +1,180 @@
+/* DrumAlong v1 — dark, high-contrast, TV / OBS friendly */
+:root {
+  --bg: #0b0f14;
+  --panel: #12181f;
+  --panel2: #182028;
+  --border: #26313d;
+  --text: #e8eef4;
+  --muted: #93a3b3;
+  --accent: #38bdf8;
+  --accent2: #f59e0b;
+  --red: #f87171;
+  --green: #34d399;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+button, select, input { font: inherit; color: var(--text); }
+button {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #fff; font-weight: 700; }
+button.danger { border-color: #7f1d1d; color: #fca5a5; }
+button.small { padding: 5px 9px; font-size: 13px; }
+select, input[type="text"], input[type="number"] {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+input[type="range"] { accent-color: var(--accent); }
+
+.topbar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 12px 18px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: rgba(11,15,20,.96); z-index: 20;
+}
+.logo { font-size: 24px; font-weight: 800; letter-spacing: .3px; }
+.logo span { color: var(--accent); }
+.topbar .spacer { flex: 1; }
+.transport { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.transport label { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.transport input[type="range"] { width: 110px; }
+.bpm-readout { font-size: 20px; font-weight: 700; min-width: 92px; }
+.status { font-size: 13px; color: var(--muted); }
+.status.ok { color: var(--green); }
+.status.warn { color: var(--accent2); }
+
+main { max-width: 1280px; margin: 0 auto; padding: 16px 18px 48px; }
+section.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+section.panel h2 { margin: 0 0 4px; font-size: 18px; }
+section.panel p.hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row + .row { margin-top: 10px; }
+
+/* Player: split screen */
+.player {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 800px) { .player { grid-template-columns: 1fr; } }
+.player-box {
+  background: #05080b;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  min-height: 380px;
+}
+.player-box h3 {
+  position: absolute; top: 10px; left: 12px; margin: 0; z-index: 3;
+  font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+  background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 6px;
+}
+#laneCanvas { display: block; width: 100%; height: 420px; }
+.kit-wrap { padding: 34px 10px 10px; }
+.kit-wrap svg { width: 100%; height: 386px; display: block; }
+.now-playing {
+  display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline;
+  padding: 12px 4px 0; font-size: 15px;
+}
+.now-playing strong { font-size: 20px; }
+.now-playing .muted { color: var(--muted); }
+
+/* Editor grid */
+.grid { overflow-x: auto; }
+.grid table { border-collapse: collapse; width: 100%; min-width: 720px; }
+.grid th, .grid td { padding: 0; text-align: center; }
+.grid th.step-head {
+  color: var(--muted); font-size: 12px; font-weight: 600;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+}
+.grid th.step-head.beat { color: var(--text); }
+.grid td.drum-label {
+  text-align: left; padding: 8px 10px; white-space: nowrap;
+  font-weight: 600; font-size: 14px;
+}
+.grid td.drum-label .dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin-right: 8px; vertical-align: middle;
+}
+.cell {
+  width: 100%; height: 38px; border: none; border-radius: 6px;
+  background: #1a232e; cursor: pointer; padding: 0;
+  font-size: 14px; font-weight: 700; color: rgba(0,0,0,0.6);
+}
+.cell:hover { outline: 2px solid var(--accent); }
+.cell.on { background: var(--cell-color, var(--accent)); box-shadow: 0 0 10px var(--cell-color, var(--accent)); }
+.cell.beat-start { border-left: 2px solid #3a4a5a; }
+.grid td { padding: 3px; }
+
+/* Practice Focus segmented control */
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.segmented button { border: none; border-radius: 0; padding: 9px 16px; background: var(--panel2); }
+.segmented button + button { border-left: 1px solid var(--border); }
+.segmented button.active { background: #0ea5e9; color: #fff; font-weight: 700; }
+
+/* Song builder */
+.song-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.song-list li {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 9px 12px; margin-bottom: 8px;
+}
+.song-list li.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.song-list .block-name { font-weight: 700; }
+.song-list .block-meta { color: var(--muted); font-size: 13px; }
+
+/* Play Mode (OBS) — clean, full-screen, editor hidden */
+body.play-mode { overflow: hidden; }
+body.play-mode .topbar .edit-only,
+body.play-mode main section.edit-only { display: none !important; }
+body.play-mode main { max-width: none; margin: 0; padding: 0; }
+body.play-mode .player { gap: 0; height: 100vh; }
+body.play-mode .player-box { border: none; border-radius: 0; min-height: 0; }
+body.play-mode #laneCanvas { height: 100vh; }
+body.play-mode .kit-wrap { padding-top: 44px; }
+body.play-mode .kit-wrap svg { height: calc(100vh - 54px); }
+body.play-mode .topbar { padding: 8px 14px; }
+body.play-mode { cursor: none; }
+body.play-mode .topbar:hover { cursor: default; }
+.play-mode-hint { display: none; }
+body.play-mode .play-mode-hint {
+  display: block; position: fixed; right: 12px; bottom: 8px; z-index: 30;
+  color: rgba(255,255,255,.35); font-size: 12px;
+}
+.kit-hit { transition: transform .07s ease, filter .07s ease; transform-origin: center; transform-box: fill-box; }
+.kit-hit.hit { transform: scale(1.12); filter: brightness(1.9) drop-shadow(0 0 14px currentColor); }
+/* Inner circle — pulses on every other hit, so rapid repeats alternate
+   between the pad flash and the inner pulse and read as separate hits. */
+.kit-inner { transition: transform .07s ease, filter .07s ease; transform-origin: center; transform-box: fill-box; }
+.kit-inner.hit-inner { transform: scale(1.35); filter: brightness(2.2); }
+/* Ripple ring — one per hit, expands and fades on its own, so hits 100ms
+   apart each get a visible event even while the pad is still flashing. */
+.kit-ring {
+  fill: none; stroke: currentColor; stroke-width: 3; opacity: .9;
+  transform-box: fill-box; transform-origin: center; pointer-events: none;
+  animation: kit-ring .38s ease-out forwards;
+}
+@keyframes kit-ring {
+  from { transform: scale(1); opacity: .9; }
+  to { transform: scale(1.65); opacity: 0; }
+}
